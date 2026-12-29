@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 — 未发布
+
+- **修「手机新建的会话在桌面端显示未分组」**：桌面端分组只认工作区账本（`sessionIds`），绝不从会话 cwd 派生，而 `session.create` 的 `workspaceId` 与 `cwd` 互斥——只传目录时宿主不会把工作区登记这条会话。现在新建会话后按目录解析工作区并 `attachSession`，会话直接落在对应工作区分组里；目录尚无工作区时保持未分组。
+- 新增 `POST /api/sessions/:id/attach`：把已经散落在「未分组」的历史会话补登回其工作目录对应的工作区（同一套 `attachSession` 校验，不擅自建组）。
+- 新增 `GET /api/workspaces`：工作区清单 `{ id, path, title, sessionCount }` —— 某个目录是不是工作区，只有这份账本说了算。
+- 新增 `scripts/backfill-ungrouped.mjs`：先体检再 `--apply`，把历史「未分组」会话批量归回工作区；默认只处理有正文的会话，避免把迁移遗留的空白会话灌进分组。
+- 修离线冒烟测试：`scripts/smoke-test.mjs` 的导入路径（`../lib/index.js`），并导出 `MobileServer` 供其驱动；补齐归组相关的 6 个用例。
+- 手机端支持**上传附件/图片**：📎 按钮选择文件，原始字节流经宿主 `fileUploads` 落账为收据，随消息以文件内容部分发出；图片（png/jpeg/webp/gif）优先走图片通道，被宿主拒绝时自动回退为普通文件。
+- 手机端支持**直接回答 agent 的提问**（`ask_user_question`）：跟随会话时问题以卡片实时推送到手机，选项/多选/自由输入与桌面端一致；手机与桌面端竞速作答，先给出答案的一方生效。
+- 提问超时自动转为「补答」卡片：重新打开会话、断线重连、下拉刷新都能看到未答问题并补答。
+- 消息气泡显示已发送消息的附件名；宿主配置新增 `allowUpload` / `maxUploadMb` / `answerQuestions`。
+
 ## 0.2.0 — 未发布
 
 - 新增客户端服务 `dshMobile`（`open/close/toggle/getSnapshot/subscribe/setExternalLauncher`），供桌宠等插件接管手机入口。

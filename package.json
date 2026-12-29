@@ -1,6 +1,6 @@
 {
   "name": "@zyfgood/dsh-mobile",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "DSH 插件：手机端 Web UI。同一局域网内用手机浏览全部 DSH 会话、实时查看回复并继续对话；桌面端提供二维码与访问链接。Mobile session client for DeepSeek Harness.",
   "type": "module",
   "main": "lib/index.js",
@@ -34,7 +34,7 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+    "dsh": ">=0.2.1-rc.2 <0.5.0-0"
   },
   "scripts": {
     "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/web/app.js",
@@ -57,9 +57,10 @@
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.4",
     "@deepseek-ai/schemastery": "^3.18.4",
-    "@deepseek-ai/dsh-api-session-controller": ">=0.2.1-rc.2 <0.3.0-0",
-    "@deepseek-ai/dsh-host-webserver": ">=0.2.1-rc.2 <0.3.0-0",
-    "@deepseek-ai/dsh-client-ui-slots": ">=0.2.1-rc.2 <0.3.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.2 <0.5.0-0",
+    "@deepseek-ai/dsh-api-session-controller": ">=0.2.1-rc.2 <0.5.0-0",
+    "@deepseek-ai/dsh-host-webserver": ">=0.2.1-rc.2 <0.5.0-0",
+    "@deepseek-ai/dsh-client-ui-slots": ">=0.2.1-rc.2 <0.5.0-0",
     "react": "^18.2.0"
   },
   "dsh": {
@@ -85,7 +86,9 @@
         "sse",
         "qr",
         "markdown",
-        "pwa"
+        "pwa",
+        "upload",
+        "questions"
       ]
     },
     "manifestVersion": 1

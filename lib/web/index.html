@@ -108,7 +108,12 @@
     </main>
 
     <footer id="composer" class="composer" hidden>
+      <div id="attach-tray" class="attach-tray" hidden></div>
       <div class="composer-inner">
+        <button id="attach-button" class="icon-button attach-button" type="button" aria-label="添加附件" title="添加附件">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M20.4 11.6 12 20a5 5 0 1 1-7-7l8.5-8.5a3.3 3.3 0 1 1 4.7 4.7L9.6 17.6a1.6 1.6 0 1 1-2.3-2.3l7.8-7.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <input id="attach-input" type="file" multiple hidden>
         <textarea id="composer-input" rows="1" placeholder="继续对话…" enterkeyhint="send" autocomplete="off"></textarea>
         <button id="send-button" class="send-button" type="button" aria-label="发送消息">
           <svg viewBox="0 0 24 24" width="21" height="21"><path d="M4 12l15-7-6 15-2.5-6.5L4 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
