@@ -11,8 +11,10 @@
 - 手机端支持**直接回答 agent 的提问**（`ask_user_question`）：跟随会话时问题以卡片实时推送到手机，选项/多选/自由输入与桌面端一致；手机与桌面端竞速作答，先给出答案的一方生效。
 - 提问超时自动转为「补答」卡片：重新打开会话、断线重连、下拉刷新都能看到未答问题并补答。
 - 消息气泡显示已发送消息的附件名；宿主配置新增 `allowUpload` / `maxUploadMb` / `answerQuestions`。
+- 修 **DSH ≥ 0.3 上桌面 📱 面板拿不到状态/二维码**：旧的 `connection.requestRejection` 围栏在 0.3 已被宿主移除，调用抛出的 TypeError 被吞后把所有已登录桌面请求判为 403；改为与 0.3+ 宿主一致，由 `webserver/authorize` 在派发前集中鉴权（未登录仍是宿主的 401），插件不再自建围栏——与 dsh-whale-girl 0.3.2 同款修法。手机端服务此前不受影响。
+- npm 包不再附带本机运维脚本 `scripts/restart-and-verify.ps1`（会强杀桌面端进程，路径写死本机）。
 
-## 0.2.0 — 未发布
+## 0.2.0 — 2026-10-22
 
 - 新增客户端服务 `dshMobile`（`open/close/toggle/getSnapshot/subscribe/setExternalLauncher`），供桌宠等插件接管手机入口。
 - 手机面板支持锚定到桌宠上方，窗口边缘自动翻转；桌宠可见时自动隐藏独立悬浮按钮，桌宠隐藏时回退显示。

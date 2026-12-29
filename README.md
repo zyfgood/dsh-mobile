@@ -21,7 +21,7 @@
 
 ## 桌宠联动
 
-> 本节的 0.2.0 / 0.3.0 为联动开发分支，尚未发布到 npm；npm 上的 0.1.0 不包含 `dshMobile` 服务。
+> `dshMobile` 服务自 0.2.0 起提供（npm 已发布 0.2.0，2026-10-22）；下文 0.3.0 的改动尚未发布到 npm。
 
 配合 [`@zyfgood/dsh-whale-girl`](https://github.com/zyfgood/dsh-whale-girl) 0.3.0+：
 
@@ -105,7 +105,7 @@ dsh plugin --profile web add @zyfgood/dsh-mobile
 
 ```powershell
 # 预构建 tgz（版本固定）
-dsh plugin --profile web add https://github.com/zyfgood/dsh-mobile/releases/download/v0.1.0/zyfgood-dsh-mobile-0.1.0.tgz
+dsh plugin --profile web add https://github.com/zyfgood/dsh-mobile/releases/download/v0.2.0/zyfgood-dsh-mobile-0.2.0.tgz
 ```
 
 > ⚠️ **桌面版不能用 `dsh plugin --profile desktop add`**：desktop profile 由 Electron 应用独占管理，CLI 会直接拒绝（`profile "desktop" is managed exclusively by the Electron application`）。桌面版请用下面的 GUI 或本地脚本。
@@ -136,7 +136,7 @@ powershell -ExecutionPolicy Bypass -File D:\DSHProjects\dsh-mobile\scripts\insta
 # 例如 web profile
 dsh plugin --profile web add D:\DSHProjects\dsh-mobile
 # 或从 tgz
-dsh plugin --profile web add D:\DSHProjects\zyfgood-dsh-mobile-0.1.0.tgz
+dsh plugin --profile web add D:\DSHProjects\zyfgood-dsh-mobile-0.3.0.tgz
 ```
 
 ### 卸载
@@ -227,8 +227,8 @@ dsh plugin --profile web add D:\DSHProjects\zyfgood-dsh-mobile-0.1.0.tgz
 - **登录限速**：单 IP 15 分钟最多 20 次失败尝试；
 - **Origin / Sec-Fetch-Site 检查**：拒绝跨站写请求；
 - **CSP / X-Frame-Options / nosniff / no-referrer**：页面不可被嵌套，脚本只允许同源；
-- **请求体上限** 256KB，登录体 16KB；
-- **桌面入口受桌面登录态保护**：`/dsh-mobile/status` 和 `/qr.svg` 都过 `ctx.connection.requestRejection()`，未登录桌面拿不到令牌。
+- **请求体上限** 256KB，登录体 16KB；附件上传走独立上限 `maxUploadMb`（默认 24MB，按流计数，超限 413）；
+- **桌面入口受桌面登录态保护**：DSH ≥ 0.3 由宿主在派发前经 `webserver/authorize` 集中鉴权（loopback/Origin 信任 + 桌面登录态），未登录请求拿到的是宿主的 401、到不了插件 handler，所以拿不到令牌；插件不再自建围栏（旧的 `connection.requestRejection` 围栏在 DSH 0.3 已移除；npm 上的 0.1.0 / 0.2.0 仍带该围栏，在 DSH ≥ 0.3 上 📱 面板会 403、手机端服务不受影响——0.3.0 起修复）。
 
 未实现 / 注意：
 
@@ -311,8 +311,11 @@ lib/web/style.css     手机端样式（自动深色模式）
 lib/web/icon.svg      PWA / 图标
 lib/vendor/qrcode.mjs 二维码生成（qrcode-generator，MIT）
 cordis.patch.yml      官方安装时自动插入插件行
-scripts/smoke-test.mjs      离线冒烟测试（假 ctx 驱动 handleApi，无需起宿主）
-scripts/backfill-ungrouped.mjs  存量补登：把「未分组」的历史会话归回对应工作区
+scripts/install-desktop.ps1      desktop profile 本地安装脚本（备份 profile、建 node_modules 链接、写 bundle 与配置）
+scripts/smoke-test.mjs           离线冒烟测试（假 ctx 驱动 handleApi，无需起宿主）
+scripts/backfill-ungrouped.mjs   存量补登：把「未分组」的历史会话归回对应工作区
+scripts/restart-and-verify.ps1   本机运维脚本（计划任务用）：强杀全部 DeepSeek Harness 进程→重启→轮询 /api/health。
+                                 路径写死本机、不随 npm 包发布；误运行会直接关掉桌面端。
 ```
 
 本地检查：
@@ -359,7 +362,7 @@ node scripts\backfill-ungrouped.mjs --apply      # 确认后执行
 - 依赖桌面宿主进程运行；DSH 退出后手机端不可用。
 - 只支持 IPv4 局域网；IPv6-only 网络需要自己配 `publicHost` 和反向代理。
 - 默认 HTTP 是明文；公网/不可信 Wi-Fi 请配 TLS 或使用 VPN。
-- 不支持审批、附件上传、语音输入、会话删除/归档、模型切换。
+- 不支持审批、语音输入、会话删除/归档、模型切换。
 - 子代理会话只读；`includeSubagents: true` 时能看到但不能直接发消息。
 - 如果会话正被其他写者（另一个进程/飞书机器人）持有，打开或继续可能失败；错误会显示在手机端。
 - 桌面 GUI 的 `/dsh-mobile` 路由依赖 `webServer` + `connection` 服务；headless profile 只会有手机端服务，没有桌面入口。
